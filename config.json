@@ -1,0 +1,6 @@
+{
+  "db": {
+    "user": "test_user",
+    "password": "db_password_123"
+  }
+}
