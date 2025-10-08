@@ -1,30 +1,29 @@
-/* вставьте сюда весь ваш код */
+/* server.js — fixed */
+require('dotenv').config();
 const express = require('express');
-const config = require('./config.json'); // файл с паролем в репо
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Жёстко захардкоженный секрет
-const API_KEY = 'hardcoded_secret_123';
+// Secrets now come from .env
+const API_KEY = process.env.API_KEY || 'not_set';
 
 app.get('/', (req, res) => {
-  res.send('Hello from vulnerable server');
+  res.send('Hello from secure server');
 });
 
-// Эндпоинт, который бросает ошибку и показывает стек (информация об окружении/секретах)
+// Safe error endpoint — does not expose stack or secrets
 app.get('/boom', (req, res) => {
-  // здесь намеренно используем пароль из config чтобы показать утечку
-  throw new Error(`Test error — DB password: ${config.db.password}`);
+  try {
+    throw new Error('Test error occurred');
+  } catch (error) {
+    console.error('Internal error:', error.message);
+    res.status(500).send('Something went wrong. Please contact admin.');
+  }
 });
 
-// Эндпоинт, отдающий секрет
+// Safe endpoint — does not reveal the API key
 app.get('/show-api-key', (req, res) => {
-  res.send(`API KEY: ${API_KEY}`);
-});
-
-// Небезопасный обработчик ошибок — возвращает стек клиенту
-app.use((err, req, res, next) => {
-  res.status(500).send(`<pre>${err.stack}</pre>`);
+  res.send('API Key is securely stored on the server');
 });
 
 app.listen(PORT, () => console.log(`Server listening on ${PORT}`));
